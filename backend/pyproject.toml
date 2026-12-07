@@ -5,7 +5,15 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "chess>=1.11.2",
     "fastapi>=0.165.0",
+    "google-api-python-client>=2.202.0",
+    "httpx>=0.28.1",
+    "langgraph>=1.2.24",
+    "motor>=3.7.1",
     "pydantic-settings>=2.16.3",
+    "pymilvus>=3.0.4",
+    "sentence-transformers>=6.3.0",
+    "stockfish>=5.2.0",
     "uvicorn[standard]>=0.54.0",
 ]

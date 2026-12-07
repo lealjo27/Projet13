@@ -1,5 +1,6 @@
 import os
 from fastapi import FastAPI
+from app.api.v1.endpoints import router as chess_router
 
 app = FastAPI(
     title=os.getenv("PROJECT_NAME", "FFE - Agent IA Ouvertures d'Échecs"),
@@ -15,3 +16,4 @@ def healthcheck() -> dict[str, str]:
         "service": "ffe-backend",
         "environment": os.getenv("APP_ENV", "unknown"),
     }
+app.include_router(chess_router)

@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Partie Italienne (Giuoco Piano)",
+    "eco": "C50",
+    "moves": "1. e4 e5 2. Cf3 Cc6 3. Fc4",
+    "content": "La Partie Italienne est l'une des plus anciennes ouvertures d'échecs, caractérisée par les coups 1. e4 e5 2. Cf3 Cc6 3. Fc4. En plaçant le fou en c4, les Blancs visent immédiatement la case faible f7 des Noirs, qui n'est défendue que par le roi en début de partie. Les Blancs cherchent ensuite à contrôler le centre en poussant d3 ou c3 suivi de d4, tout en préparant rapidement le petit roque pour mettre leur roi à l'abri.\n\nLes principales réponses des Noirs sont 3... Fc5 (le Giuoco Piano, ou jeu calme) et 3... Cf6 (la Défense des Deux Cavaliers). Dans le Giuoco Piano, les Blancs peuvent opter pour la ligne lente avec d3 et c3 (Giuoco Pianissimo) afin de manœuvrer patiemment, ou tenter le Gambit Evans avec 4. b4 pour sacrifier un pion contre un développement fulgurant et une attaque directe sur le centre."
+  },
+  {
+    "title": "Partie Espagnole (Ruy Lopez)",
+    "eco": "C60",
+    "moves": "1. e4 e5 2. Cf3 Cc6 3. Fb5",
+    "content": "La Partie Espagnole, également appelée Ruy Lopez, débute par 1. e4 e5 2. Cf3 Cc6 3. Fb5. C'est l'ouverture la plus jouée au plus haut niveau mondial. Contrairement à une idée reçue, le fou en b5 ne menace pas immédiatement de gagner le pion e5 après Fxc6 dxc6 Cxe5, car les Noirs récupèrent le pion avec Dd4. L'objectif stratégique des Blancs est d'exercer une pression durable sur le cavalier c6, qui défend le pion central e5, tout en préparant le petit roque et la poussée centrale d4.\n\nLa réponse la plus fréquente des Noirs est 3... a6 (la défense Morphy), qui force le fou blanc à décider s'il échange en c6 ou recule en a4. Les grandes variantes incluent la Défense Berlinoise (3... Cf6), réputée extrêmement solide et utilisée par les champions du monde pour annuler ou jouer des finales techniques, ainsi que les lignes fermées avec Fe7 et b5 où les Noirs contre-attaquent à l'aile dame."
+  },
+  {
+    "title": "Défense Sicilienne",
+    "eco": "B20",
+    "moves": "1. e4 c5",
+    "content": "La Défense Sicilienne (1. e4 c5) est la réponse la plus populaire et la plus combative des Noirs face à 1. e4. Au lieu de répondre symétriquement par 1... e5, les Noirs luttent immédiatement pour le contrôle de la case centrale d4 depuis l'aile dame avec un pion latéral. Ce déséquilibre asymétrique crée des parties très dynamiques où les deux camps jouent pour le gain, les Noirs obtenant souvent une majorité de pions au centre et une colonne c semi-ouverte pour leurs tours.\n\nDans la Sicilienne Ouverte (2. Cf3 d6 3. d4 cxd4 4. Cxd4 Cf6 5. Cc3), les Noirs disposent de systèmes redoutables : la variante Najdorf (5... a6), favorite de Bobby Fischer et Garry Kasparov, qui contrôle b5 et prépare e5 ; la variante du Dragon (5... g6), où le fou en g7 balaie la grande diagonale ; et la variante Scheveningen (5... e6), qui érige un petit centre compact très flexible."
+  },
+  {
+    "title": "Défense Française",
+    "eco": "C00",
+    "moves": "1. e4 e6",
+    "content": "La Défense Française (1. e4 e6) est une ouverture solide et stratégique dans laquelle les Noirs préparent la poussée centrale 2... d5 dès le deuxième coup. Elle aboutit fréquemment à des structures de pions fermées et bloquées, en particulier dans la variante d'Avance (3. e5) ou la variante Winawer (3. Cc3 Fb4). L'inconvénient principal pour les Noirs est le fou de cases blanches en c8, souvent enfermé derrière sa propre chaîne de pions e6-d5.\n\nLa stratégie des Noirs repose sur la destruction de la chaîne de pions blanche grâce aux poussées thématiques c5 (pour attaquer la base d4) et f6 (pour saper la pointe e5). De leur côté, les Blancs bénéficient d'un avantage d'espace à l'aile roi et cherchent souvent à monter une attaque directe contre le roque noir avant que le contre-jeu noir à l'aile dame ne devienne décisif."
+  },
+  {
+    "title": "Gambit Dame",
+    "eco": "D06",
+    "moves": "1. d4 d5 2. c4",
+    "content": "Le Gambit Dame (1. d4 d5 2. c4) est l'ouverture fermée par excellence. Les Blancs proposent temporairement le pion c4 afin de dévier le pion central noir d5 et de prendre le contrôle total du centre avec e4. Ce n'est pas un véritable gambit au sens strict, car si les Noirs acceptent le pion (Gambit Dame Accepté, 2... dxc4), les Blancs peuvent le récupérer facilement avec e3 et Fxc4 tout en obtenant un excellent développement.\n\nLes Noirs préfèrent généralement refuser le pion pour maintenir leur point d'appui central : soit avec 2... e6 (le Gambit Dame Refusé, solide et classique), soit avec 2... c6 (la Défense Slave), qui soutient d5 tout en laissant la diagonale ouverte au fou de cases blanches c8. Les plans blancs tournent souvent autour de l'attaque de minorité à l'aile dame ou d'une percée centrale."
+  }
+]

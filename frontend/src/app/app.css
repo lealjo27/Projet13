@@ -1,0 +1,401 @@
+.app-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1e293b;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  color: #0f172a;
+}
+
+.subtitle {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+/* ---------- Layout ---------- */
+.main-layout {
+  display: grid;
+  grid-template-columns: 490px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Colonne gauche : échiquier ---------- */
+.board-section {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.demo-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 440px;
+  max-width: 100%;
+  margin: 0 auto 14px;
+}
+
+.demo-bar label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.demo-bar select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+}
+
+.board-wrapper {
+  width: 440px;
+  height: 440px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.chess-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+  border: 2px solid #334155;
+  border-radius: 6px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-size: 2.3rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.square.light {
+  background-color: #f0d9b5;
+}
+
+.square.dark {
+  background-color: #b58863;
+}
+
+.square.selected {
+  background-color: #f6f669 !important;
+}
+
+.square.legal-target::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: rgba(20, 85, 30, 0.45);
+  pointer-events: none;
+}
+
+.piece {
+  color: #0f172a;
+}
+
+.piece.white-piece {
+  color: #ffffff;
+  text-shadow: 0 1px 2px #0f172a, 0 0 2px #0f172a;
+}
+
+.board-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 440px;
+  max-width: 100%;
+  margin: 14px auto 0;
+}
+
+.board-controls button {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.board-controls button:hover {
+  background: #e2e8f0;
+}
+
+.fen-display {
+  width: 440px;
+  max-width: 100%;
+  margin: 12px auto 0;
+  padding: 10px 12px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.fen-display strong {
+  color: #475569;
+}
+
+.fen-display code {
+  color: #0f172a;
+}
+
+/* ---------- Colonne droite : analyse ---------- */
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  margin-bottom: 16px;
+}
+
+.card h3 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+
+.loading-box,
+.error-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+
+.loading-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+.error-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.source-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.opening-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge-lichess {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-stockfish {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.coach-card {
+  background: #f8fafc;
+  border-left: 4px solid #2563eb;
+}
+
+.coach-card p {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* ---------- Tableau Lichess ---------- */
+.moves-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.moves-table th,
+.moves-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+.win-bar {
+  display: flex;
+  width: 100%;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.win-bar span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.bar-white {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.bar-draw {
+  background: #94a3b8;
+  color: #ffffff;
+}
+
+.bar-black {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+/* ---------- Stockfish ---------- */
+.stockfish-card {
+  border-left: 4px solid #ea580c;
+}
+
+.stockfish-card p {
+  margin: 6px 0;
+}
+
+.stockfish-card code {
+  color: #2563eb;
+  font-weight: 700;
+}
+
+/* ---------- RAG ---------- */
+.rag-item {
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.rag-meta {
+  font-size: 0.85rem;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.rag-item p {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.9rem;
+}
+
+/* ---------- Vidéos ---------- */
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.video-card iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+}
+
+.video-card a {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.video-card a:hover {
+  text-decoration: underline;
+}
+/* ---------- Coordonnées (lignes 1-8 et colonnes a-h) ---------- */
+.coord-rank {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.coord-file {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.square.light .coord-rank,
+.square.light .coord-file {
+  color: #b58863;
+}
+
+.square.dark .coord-rank,
+.square.dark .coord-file {
+  color: #f0d9b5;
+}

@@ -1,0 +1,200 @@
+<div class="app-container">
+  <header class="app-header">
+    <h1>♟️ FFE — Assistant Échiquéen Intelligent</h1>
+    <span class="subtitle">LangGraph · Lichess · Milvus RAG · Stockfish · YouTube</span>
+  </header>
+
+  <main class="main-layout">
+    <!-- COLONNE GAUCHE : ÉCHIQUIER INTERACTIF -->
+    <section class="board-section">
+      <div class="demo-bar">
+        <label for="demo-select">Positions de démonstration :</label>
+        <select id="demo-select" (change)="onSelectDemo($event)">
+          @for (pos of demoPositions; track pos.label) {
+            <option [value]="pos.fen" [selected]="pos.fen === selectedDemoFen()">
+              {{ pos.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="board-wrapper">
+        <div class="chess-grid">
+          @for (row of boardRows(); track $index) {
+            @for (cell of row; track cell.square) {
+              <button
+                type="button"
+                class="square"
+                [class.light]="!cell.isDark"
+                [class.dark]="cell.isDark"
+                [class.selected]="selectedSquare() === cell.square"
+                [class.legal-target]="legalTargets().includes(cell.square)"
+                (click)="onSquareClick(cell.square)"
+              >
+                @if (cell.rankLabel) {
+                  <span class="coord-rank">{{ cell.rankLabel }}</span>
+                }
+                @if (cell.fileLabel) {
+                  <span class="coord-file">{{ cell.fileLabel }}</span>
+                }
+                <span class="piece" [class.white-piece]="cell.color === 'w'">
+                  {{ cell.symbol }}
+                </span>
+              </button>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="board-controls">
+        <button type="button" class="btn" (click)="resetBoard()">Nouvelle partie</button>
+        <button type="button" class="btn" (click)="reverseBoard()">Retourner</button>
+      </div>
+
+      <div class="fen-display">
+        <strong>FEN :</strong> <code>{{ currentFen() }}</code>
+      </div>
+    </section>
+
+    <!-- COLONNE DROITE : ANALYSE AGENT IA -->
+    <section class="analysis-section">
+      @if (isLoading()) {
+        <div class="loading-box">Analyse de la position en cours par l'agent IA...</div>
+      }
+
+      @if (errorMessage()) {
+        <div class="error-box">{{ errorMessage() }}</div>
+      }
+
+      @if (analysis(); as data) {
+        <!-- Badge de routage LangGraph -->
+        <div class="source-header">
+          @if (data.source === 'lichess') {
+            <span class="badge badge-lichess">
+              Position théorique (Lichess + RAG)
+            </span>
+          } @else {
+            <span class="badge badge-stockfish">
+              Position hors théorie (Stockfish)
+            </span>
+          }
+
+          @if (data.lichess_result?.opening_name) {
+            <span class="opening-title">{{ data.lichess_result?.opening_name }}</span>
+          }
+        </div>
+
+        <!-- Synthèse du Coach IA -->
+        @if (data.coach_explanation) {
+          <div class="card coach-card">
+            <h3>Conseil du Coach IA</h3>
+            <p>{{ data.coach_explanation }}</p>
+          </div>
+        }
+
+        <!-- Branche Lichess -->
+        @if (data.source === 'lichess' && data.lichess_result?.moves?.length) {
+          <div class="card">
+            <h3>Statistiques Lichess (Masters / 2000+)</h3>
+            <table class="moves-table">
+              <thead>
+                <tr>
+                  <th>Coup</th>
+                  <th>Parties</th>
+                  <th>Blancs / Nuls / Noirs</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of data.lichess_result!.moves.slice(0, 6); track m.uci) {
+                  <tr>
+                    <td><strong>{{ m.san }}</strong></td>
+                    <td>{{ m.total_games }}</td>
+                    <td>
+                      <div class="win-bar">
+                        <span
+                          class="bar-white"
+                          [style.width.%]="getWinPercent(m.white_wins, m.total_games)"
+                        >
+                          {{ getWinPercent(m.white_wins, m.total_games) }}%
+                        </span>
+                        <span
+                          class="bar-draw"
+                          [style.width.%]="getWinPercent(m.draws, m.total_games)"
+                        >
+                          {{ getWinPercent(m.draws, m.total_games) }}%
+                        </span>
+                        <span
+                          class="bar-black"
+                          [style.width.%]="getWinPercent(m.black_wins, m.total_games)"
+                        >
+                          {{ getWinPercent(m.black_wins, m.total_games) }}%
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <!-- Branche Stockfish -->
+        @if (data.source === 'stockfish' && data.stockfish_result) {
+          <div class="card stockfish-card">
+            <h3>Évaluation Stockfish</h3>
+            <p>
+              <strong>Score :</strong>
+              @if (data.stockfish_result.evaluation_type === 'mate') {
+                Mat en {{ data.stockfish_result.value }}
+              } @else {
+                {{ (data.stockfish_result.value / 100).toFixed(2) }} pions
+              }
+            </p>
+            <p>
+              <strong>Meilleur coup recommandé :</strong>
+              <code>{{ data.stockfish_result.best_move }}</code>
+            </p>
+          </div>
+        }
+
+        <!-- Contexte RAG Milvus -->
+        @if (data.rag_results?.length) {
+          <div class="card">
+            <h3>Plans & Théorie (Wikichess RAG)</h3>
+            @for (chunk of data.rag_results; track chunk.text) {
+              <div class="rag-item">
+                <div class="rag-meta">
+                  <strong>{{ chunk.title }}</strong> ({{ chunk.eco }}) — Pertinence :
+                  {{ (chunk.score * 100).toFixed(0) }} %
+                </div>
+                <p>{{ chunk.text }}</p>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Tutoriels YouTube -->
+        @if (data.videos?.length) {
+          <div class="card">
+            <h3>Tutoriels Vidéo YouTube</h3>
+            <div class="videos-grid">
+              @for (video of data.videos; track video.video_id) {
+                <div class="video-card">
+                  <iframe
+                    [src]="getSafeVideoUrl(video.embed_url)"
+                    [title]="video.title"
+                    frameborder="0"
+                    allowfullscreen
+                  ></iframe>
+                  <a [href]="video.watch_url" target="_blank" rel="noopener">
+                    {{ video.title }}
+                  </a>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </main>
+</div>

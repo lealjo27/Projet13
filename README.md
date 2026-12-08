@@ -21,7 +21,6 @@ Application web d’analyse échiquéenne : un échiquier Angular permet de joue
 - [Installation et déploiement Docker](#installation)
 - [Configuration](#configuration)
 - [Scénarios de démonstration](#demonstration)
-- [Sécurité et bonnes pratiques](#securite)
 - [Limites](#limites)
 - [Auteur](#auteur)
 
@@ -36,7 +35,7 @@ Dans le cadre d’un projet pédagogique pour la Fédération Française des Éc
 ## ✅ Fonctionnalités
 
 - Validation des positions FEN et génération d’un échiquier SVG via l’API.
-- Consultation des coups joués et des statistiques Blancs / Nuls / Noirs dans la base de parties Lichess, **pas** dans la base Masters.
+- Consultation des coups joués et des statistiques Blancs / Nuls / Noirs dans la base de parties Lichess.
 - Évaluation Stockfish : score en centipions ou indication de mat, avec meilleur coup au format UCI lorsqu’il est disponible.
 - Recherche sémantique dans le corpus Wikichess et recherche de tutoriels YouTube intégrables sur la branche théorique.
 - Conseil pédagogique en français via Groq, si le service est configuré et répond.
@@ -71,7 +70,7 @@ FEN validée → check_lichess
                              Tentative d’écriture MongoDB → réponse JSON
 ```
 
-Une erreur Lichess n’équivaut pas à une réponse sans coup : elle interrompt le workflow au lieu de déclencher Stockfish. L’endpoint d’évaluation directe ne dépend pas de Lichess.
+
 
 <a name="technologies"></a>
 ## 🛠️ Technologies utilisées
@@ -86,8 +85,7 @@ Une erreur Lichess n’équivaut pas à une réponse sans coup : elle interrompt
 | Frontend | Angular, TypeScript, `chess.js`, Nginx `1.27.3-alpine` |
 | Déploiement local | Docker Compose, réseau `ffe_network` |
 
-> [!NOTE]
-> Les versions de Milvus, MongoDB, Nginx et `uv` sont figées par les images Docker. Les dépendances Python, elles, sont des versions minimales dans `pyproject.toml` : le fichier `uv.lock` fixe les versions exactes installées.
+
 
 <a name="langgraph"></a>
 ## 🧠 Orchestration Agentique LangGraph
@@ -103,7 +101,7 @@ L’état partagé est défini dans [`state.py`](backend/app/agent/state.py) et 
 | `run_stockfish` | Évalue la position à une profondeur de 15 par défaut. Le score est une estimation du moteur, pas une évaluation exacte. |
 | `synthesize_coach` | Demande au LLM un conseil en français en une à deux phrases. |
 
-Dans le graphe, un échec ou un dépassement du délai de la recherche RAG ou vidéo donne une liste vide pour cette étape. Les endpoints directs de recherche n’appliquent pas ce même repli.
+
 
 <a name="rag"></a>
 ## 🔍 Système RAG Vectoriel (Milvus & Wikichess)
@@ -123,7 +121,6 @@ Dans le graphe, un échec ou un dépassement du délai de la recherche RAG ou vi
 | Milvus | Vecteurs du corpus Wikichess | `milvus_data` |
 | MongoDB | Documents d’analyse dans `ffe_chess.analyses_history`, horodatés en UTC (`created_at`) | `mongo_data` |
 
-Seule la route `/api/v1/analyze/{fen}` tente d’archiver sa réponse. Si l’écriture MongoDB échoue, l’API renvoie quand même l’analyse ; si la lecture échoue, l’historique est vide. Lorsqu’Angular réutilise une analyse en cache, la position n’est pas renvoyée au backend et ne crée pas de nouvelle entrée.
 
 <a name="api"></a>
 ## 🌐 Endpoints API FastAPI
@@ -141,7 +138,7 @@ Documentation interactive : `http://localhost:8000/docs`.
 | `GET` | `/api/v1/analyze/{fen}` | Lance le workflow LangGraph complet et tente d’enregistrer le résultat. |
 | `GET` | `/api/v1/history` | Renvoie les analyses enregistrées les plus récentes (`?limit=10`). |
 
-Dans Swagger, colle la FEN complète, espaces compris, dans le champ `fen`.
+
 
 <a name="interface"></a>
 ## 🖥️ Interface Web Interactive (Angular)
@@ -256,7 +253,7 @@ Le fichier `.env` se trouve à la racine, à côté de `docker-compose.yml`.
 | `MILVUS_HOST`, `MILVUS_PORT` | Compose impose `milvus` et `19530` dans le conteneur backend. |
 | `MONGO_URI`, `MONGO_DB_NAME` | Compose impose `mongodb://mongodb:27017` et `ffe_chess` dans le conteneur backend. |
 
-Les ports hôte de l’API (`8000`) et du frontend (`4200`) sont définis dans `docker-compose.yml`. `BACKEND_PORT` et `FRONTEND_PORT` ne les modifient pas.
+
 
 <a name="demonstration"></a>
 ## ▶️ Scénarios de démonstration
@@ -287,12 +284,6 @@ docker compose down
 docker compose up -d
 ```
 
-<a name="securite"></a>
-## 🔐 Sécurité et bonnes pratiques
-
-- Garde les clés dans `.env`, ignoré par Git. Ne versionne que `.env.example`, sans secrets réels.
-- Le backend construit les URL d’intégration YouTube. Angular les déclare fiables via `bypassSecurityTrustResourceUrl()` ; cet appel ne valide pas l’URL.
-- MongoDB et Milvus communiquent sur le réseau Docker, mais leurs ports sont aussi publiés sur l’hôte. L’API ne comporte pas d’authentification utilisateur. N’expose pas cette configuration de démonstration telle quelle sur Internet.
 
 <a name="limites"></a>
 ## ⚠️ Limites

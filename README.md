@@ -151,7 +151,7 @@ Nginx sert l’application sur `http://localhost:4200` et transmet les appels `/
 - Clique sur une pièce puis sur une case autorisée pour jouer un coup. La FEN est mise à jour et l’analyse est demandée automatiquement. L’échiquier peut être réinitialisé ou retourné.
 - Le menu propose sept positions : départ, Sicilienne, Espagnole, Gambit Dame Refusé, Mat du Berger, coup hors théorie et finale Roi + Pion.
 - Le panneau d’analyse affiche, selon la réponse, la branche choisie, les statistiques Lichess ou le résultat Stockfish, le conseil du coach et les extraits ou vidéos disponibles.
-- Le libellé « Masters / 2000+ » présent dans l’interface ne correspond pas à la source réelle : les statistiques viennent de la base Lichess.
+
 
 <a name="structure"></a>
 ## 📁 Structure du projet

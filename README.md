@@ -1,180 +1,166 @@
 # ♟️ Assistant IA d’Analyse Échiquéenne (FFE Chess Agent)
 
-<p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python" width="50" height="50"/>
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" alt="FastAPI" width="50" height="50"/>
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/angular/angular-original.svg" alt="Angular" width="50" height="50"/>
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg" alt="MongoDB" width="50" height="50"/>
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="Docker" width="50" height="50"/>
-</p>
+**Projet 13 — Formation AI Engineer OpenClassrooms**
 
-<p align="center"><strong>Projet 13 — Formation AI Engineer OpenClassrooms</strong></p>
-
-Application web d’analyse échiquéenne : statistiques d’ouvertures Lichess, évaluation Stockfish et conseils pédagogiques en français. LangGraph choisit la stratégie d’analyse en fonction de la position.
+Application web d’analyse échiquéenne : un échiquier Angular permet de jouer des coups ou de charger une position de démonstration. Un backend FastAPI orchestre l’analyse avec LangGraph, à partir de Lichess ou de Stockfish, et peut l’enrichir avec des extraits Wikichess, des vidéos et un conseil en français.
 
 ---
 
 ## 📋 Table des matières
 
-- [Présentation](#-présentation)
-- [Fonctionnalités](#-fonctionnalités)
-- [Architecture](#️-architecture)
-- [Technologies utilisées](#️-technologies-utilisées)
-- [Orchestration Agentique LangGraph](#-orchestration-agentique-langgraph)
-- [Système RAG Vectoriel (Milvus & Wikichess)](#-système-rag-vectoriel-milvus--wikichess)
-- [Stockage hybride : Milvus et MongoDB](#️-stockage-hybride--milvus-et-mongodb)
-- [Endpoints API FastAPI](#-endpoints-api-fastapi)
-- [Interface Web Interactive (Angular)](#️-interface-web-interactive-angular)
-- [Structure du projet](#-structure-du-projet)
-- [Installation et déploiement Docker](#-installation-et-déploiement-docker)
-- [Configuration](#️-configuration)
-- [Scénarios de démonstration](#️-scénarios-de-démonstration)
-- [Sécurité et bonnes pratiques](#-sécurité-et-bonnes-pratiques)
-- [Limites](#️-limites)
-- [Auteur](#-auteur)
+- [Présentation](#presentation)
+- [Fonctionnalités](#fonctionnalites)
+- [Architecture](#architecture)
+- [Technologies utilisées](#technologies)
+- [Orchestration Agentique LangGraph](#langgraph)
+- [Système RAG Vectoriel (Milvus & Wikichess)](#rag)
+- [Stockage hybride : Milvus et MongoDB](#stockage)
+- [Endpoints API FastAPI](#api)
+- [Interface Web Interactive (Angular)](#interface)
+- [Structure du projet](#structure)
+- [Installation et déploiement Docker](#installation)
+- [Configuration](#configuration)
+- [Scénarios de démonstration](#demonstration)
+- [Sécurité et bonnes pratiques](#securite)
+- [Limites](#limites)
+- [Auteur](#auteur)
 
 ---
 
+<a name="presentation"></a>
 ## 🎯 Présentation
 
-Dans le cadre d’un scénario pédagogique autour de la Fédération Française des Échecs (FFE), ce projet aide les joueurs à comprendre une position représentée au format **FEN** (*Forsyth–Edwards Notation*).
+Dans le cadre d’un projet pédagogique pour la Fédération Française des Échecs (FFE), cet assistant aide les joueurs à comprendre une position. L’API reçoit une position au format **FEN** (*Forsyth–Edwards Notation*) et la valide avec `python-chess`. Elle consulte ensuite l’explorateur Lichess : si celui-ci propose des coups, l’agent enrichit l’analyse d’ouverture ; s’il n’en propose aucun, l’agent lance Stockfish.
 
-L’agent interroge d’abord la base des parties jouées sur **Lichess**, et non la base Masters. Si l’explorateur renvoie des coups, l’agent cherche des fiches d’ouverture dans **Milvus** et, lorsque le nom de l’ouverture est disponible, des tutoriels **YouTube**. Si Lichess répond sans proposer de coup, l’agent évalue la position avec **Stockfish**. Dans les deux cas, le coach **Groq** peut produire un conseil en français et l’API tente d’archiver l’analyse dans **MongoDB**.
-
----
-
+<a name="fonctionnalites"></a>
 ## ✅ Fonctionnalités
 
-- Validation des positions FEN avec `python-chess` et génération d’un échiquier SVG via l’API.
-- Statistiques Lichess par coup : victoires des Blancs, nulles et victoires des Noirs.
-- Évaluation Stockfish en centipions ou en nombre de coups jusqu’au mat, avec le meilleur coup en notation UCI.
-- Recherche de passages sur les ouvertures dans le corpus Wikichess et recherche de vidéos YouTube intégrables.
-- Conseil pédagogique en français et consultation de l’historique via l’API.
-- Échiquier Angular jouable au clic et menu de sept positions de démonstration.
+- Validation des positions FEN et génération d’un échiquier SVG via l’API.
+- Consultation des coups joués et des statistiques Blancs / Nuls / Noirs dans la base de parties Lichess, **pas** dans la base Masters.
+- Évaluation Stockfish : score en centipions ou indication de mat, avec meilleur coup au format UCI lorsqu’il est disponible.
+- Recherche sémantique dans le corpus Wikichess et recherche de tutoriels YouTube intégrables sur la branche théorique.
+- Conseil pédagogique en français via Groq, si le service est configuré et répond.
+- Tentative d’archivage des analyses complètes dans MongoDB et consultation de l’historique via l’API.
+- Échiquier interactif et sept positions de démonstration dans Angular.
 
----
-
+<a name="architecture"></a>
 ## 🏗️ Architecture
 
-### Architecture microservices (Docker Compose)
+### Architecture des services Docker Compose
 
 ```mermaid
 flowchart LR
-    UI["Angular / Nginx — port hôte 4200"]
-    API["FastAPI / LangGraph — port hôte 8000"]
-    LIC["Lichess Opening Explorer"]
-    SF["Stockfish — binaire dans le backend"]
-    MIL[(Milvus)]
-    MON[(MongoDB)]
-    YT["YouTube Data API v3"]
-    LLM["Groq API"]
-
-    UI -->|"/api/"| API
-    API --> LIC
-    API --> SF
-    API --> MIL
-    API --> MON
-    API --> YT
-    API --> LLM
+    UI["Angular / Nginx — port hôte 4200"] -->|"/api/"| API["FastAPI / LangGraph — port hôte 8000"]
+    API --> LIC[Lichess Opening Explorer]
+    API --> SF[Stockfish dans le backend]
+    API --> MIL[(Milvus)]
+    API --> MON[(MongoDB)]
+    API --> YT[YouTube Data API v3]
+    API --> LLM[Groq]
 ```
 
 ### Workflow décisionnel de l’agent LangGraph
 
 ```text
-FEN validée par l’API → check_lichess
-  ├─ Des coups sont disponibles → search_rag → fetch_videos ┐
-  └─ Aucun coup disponible     → run_stockfish           ├─→ synthesize_coach
-                                                          ↓
-                              L’API tente l’archivage puis renvoie la réponse JSON
+FEN validée → check_lichess
+  ├─ Des coups sont retournés → search_rag → fetch_videos ┐
+  └─ Aucun coup n’est retourné → run_stockfish           ┤
+                                                        ↓
+                                               synthesize_coach
+                                                        ↓
+                             Tentative d’écriture MongoDB → réponse JSON
 ```
 
-Une erreur lors de l’appel à Lichess peut interrompre l’analyse : elle n’équivaut pas à une réponse sans coups.
+Une erreur Lichess n’équivaut pas à une réponse sans coup : elle interrompt le workflow au lieu de déclencher Stockfish. L’endpoint d’évaluation directe ne dépend pas de Lichess.
 
----
-
+<a name="technologies"></a>
 ## 🛠️ Technologies utilisées
 
-| Partie | Technologies |
+| Couche | Technologies |
 |---|---|
-| Backend | Python `3.11.10`, `uv 0.5.4`, FastAPI, Uvicorn, Pydantic |
+| Backend | Python 3.11.10, `uv` 0.5.4 dans le Dockerfile, FastAPI, Uvicorn, Pydantic |
 | Orchestration et échecs | LangGraph, `python-chess`, Stockfish |
-| Recherche vectorielle | Milvus `v2.4.15`, `pymilvus`, `sentence-transformers`, `Qwen/Qwen3-Embedding-0.6B` |
+| Recherche sémantique | Milvus `v2.4.15`, `pymilvus`, `sentence-transformers`, `Qwen/Qwen3-Embedding-0.6B` |
 | Historique | MongoDB `7.0`, client asynchrone `motor` |
-| Services externes | `httpx` pour Lichess et Groq, `google-api-python-client` pour YouTube |
-| Interface | Angular, TypeScript, `chess.js`, Nginx `1.27.3-alpine` |
+| Services externes | Lichess Opening Explorer, YouTube Data API v3, Groq |
+| Frontend | Angular, TypeScript, `chess.js`, Nginx `1.27.3-alpine` |
 | Déploiement local | Docker Compose, réseau `ffe_network` |
 
----
-
+<a name="langgraph"></a>
 ## 🧠 Orchestration Agentique LangGraph
 
-Le graphe est défini dans `backend/app/agent/graph.py` et son état dans `backend/app/agent/state.py`.
+L’état partagé est défini dans [`state.py`](backend/app/agent/state.py) et le workflow dans [`graph.py`](backend/app/agent/graph.py).
 
 | Étape | Comportement |
 |---|---|
-| `check_lichess` | Interroge `/lichess` pour les parties standard en blitz, rapide et classique, avec les catégories Elo `2000,2200,2500`. Récupère le code ECO et le nom de l’ouverture lorsqu’ils sont fournis. |
-| `decide_next_step` | Utilise `is_theoretical`, qui vaut `true` si Lichess renvoie au moins un coup. |
-| `search_rag` | Cherche jusqu’à deux passages dans Milvus à partir du nom de l’ouverture, ou de la FEN si le nom manque. |
-| `fetch_videos` | Recherche jusqu’à trois tutoriels intégrables si le nom de l’ouverture est disponible. |
-| `run_stockfish` | Évalue la position à une profondeur de `15` par défaut. |
-| `synthesize_coach` | Envoie le contexte à Groq. Le prompt demande un conseil en français d’une à deux phrases. |
+| `check_lichess` | Interroge `/lichess` pour les parties standard en blitz, rapide et classique, avec les catégories Elo `2000`, `2200`, `2500`. |
+| `decide_next_step` | Choisit la branche théorique si Lichess a renvoyé des coups ; sinon, dirige l’analyse vers Stockfish. |
+| `search_rag` | Demande jusqu’à deux extraits à Milvus, à partir du nom de l’ouverture ou, à défaut, de la FEN. |
+| `fetch_videos` | Recherche jusqu’à trois vidéos intégrables si le nom de l’ouverture est disponible. |
+| `run_stockfish` | Évalue la position à une profondeur de 15 par défaut. Le score est une estimation du moteur, pas une évaluation exacte. |
+| `synthesize_coach` | Demande au LLM un conseil en français en une à deux phrases. |
 
----
+Dans le graphe, un échec ou un dépassement du délai de la recherche RAG ou vidéo donne une liste vide pour cette étape. Les endpoints directs de recherche n’appliquent pas ce même repli.
 
+<a name="rag"></a>
 ## 🔍 Système RAG Vectoriel (Milvus & Wikichess)
 
-1. **Ingestion** — `backend/scripts/ingest_wikichess.py` lit `backend/data/wikichess_openings.json`. Il découpe les paragraphes longs en segments de 450 caractères, avec un chevauchement de 80 caractères, et ajoute le titre, le code ECO et les coups de l’ouverture. Il encode ces textes avec `Qwen/Qwen3-Embedding-0.6B` et stocke les vecteurs normalisés dans `wikichess_openings` avec la métrique `COSINE`.
-2. **Recherche** — `backend/app/services/rag_service.py` charge le modèle à la demande et le réutilise dans le même processus. Milvus classe les passages par similarité cosinus. Le premier chargement peut prendre plus de temps ; dans le graphe, si la recherche échoue ou dépasse son délai, l’analyse continue sans résultats RAG.
+1. **Ingestion** — [`ingest_wikichess.py`](backend/scripts/ingest_wikichess.py) lit le [corpus JSON](backend/data/wikichess_openings.json). Le script découpe les textes par paragraphes. Il segmente les paragraphes longs en blocs de 450 caractères avec un chevauchement de 80 caractères, puis ajoute à chaque bloc le titre, le code ECO et les coups de l’ouverture.
+2. **Indexation** — Le modèle `Qwen/Qwen3-Embedding-0.6B` produit des vecteurs normalisés, stockés dans `wikichess_openings` avec la métrique `COSINE`. Le nombre de vecteurs insérés est affiché en fin de script.
+3. **Recherche** — [`rag_service.py`](backend/app/services/rag_service.py) charge le modèle à la première recherche et le réutilise dans le même processus. Le premier appel peut être plus lent ; aucun temps de réponse sous la seconde n’est garanti.
 
----
+> [!WARNING]
+> Relancer le script d’ingestion supprime puis recrée la collection `wikichess_openings` si elle existe déjà.
 
+<a name="stockage"></a>
 ## 🗄️ Stockage hybride : Milvus et MongoDB
 
-- **Milvus** conserve la collection vectorielle `wikichess_openings` dans le volume Compose `milvus_data`.
-- **MongoDB** conserve les réponses de l’agent et leur horodatage UTC dans `ffe_chess.analyses_history`, avec le volume `mongo_data`. Une erreur d’écriture n’empêche pas l’API de renvoyer l’analyse.
+| Service | Données | Volume déclaré dans Compose |
+|---|---|---|
+| Milvus | Vecteurs du corpus Wikichess | `milvus_data` |
+| MongoDB | Documents d’analyse dans `ffe_chess.analyses_history`, horodatés en UTC (`created_at`) | `mongo_data` |
 
-Ces volumes sont conservés par `docker compose down` sans l’option `-v`.
+Seule la route `/api/v1/analyze/{fen}` tente d’archiver sa réponse. Si l’écriture MongoDB échoue, l’API renvoie quand même l’analyse ; si la lecture échoue, l’historique est vide. Lorsqu’Angular réutilise une analyse en cache, la position n’est pas renvoyée au backend et ne crée pas de nouvelle entrée.
 
----
-
+<a name="api"></a>
 ## 🌐 Endpoints API FastAPI
 
-La documentation Swagger est accessible à `http://localhost:8000/docs`.
+Documentation interactive : `http://localhost:8000/docs`.
 
-| Méthode | Route | Rôle |
+| Méthode | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/v1/healthcheck` | Vérifie que le backend répond. |
-| `GET` | `/api/v1/moves/{fen}` | Récupère les coups et statistiques de Lichess. |
+| `GET` | `/api/v1/healthcheck` | Vérifie que le backend répond ; ne teste pas l’index ni les services externes. |
+| `GET` | `/api/v1/moves/{fen}` | Retourne les coups et les statistiques issus de Lichess. |
 | `GET` | `/api/v1/evaluate/{fen}` | Lance directement Stockfish (`?depth=15` par défaut). |
-| `GET` | `/api/v1/board/{fen}` | Renvoie l’échiquier en SVG (`?size=400` par défaut). |
+| `GET` | `/api/v1/board/{fen}` | Retourne un échiquier SVG (`?size=400` par défaut). |
 | `GET` | `/api/v1/vector-search` | Recherche dans Milvus (`?q=...&top_k=3`). |
-| `GET` | `/api/v1/videos/{opening}` | Recherche des tutoriels YouTube (`?max_results=3` par défaut). |
-| `GET` | `/api/v1/analyze/{fen}` | Exécute l’agent LangGraph, puis tente d’enregistrer l’analyse. |
-| `GET` | `/api/v1/history` | Renvoie les analyses récentes (`?limit=10` par défaut). |
+| `GET` | `/api/v1/videos/{opening}` | Recherche des vidéos YouTube (`?max_results=3` par défaut). |
+| `GET` | `/api/v1/analyze/{fen}` | Lance le workflow LangGraph complet et tente d’enregistrer le résultat. |
+| `GET` | `/api/v1/history` | Renvoie les analyses enregistrées les plus récentes (`?limit=10`). |
 
-Pour un test manuel, collez la FEN complète dans le champ `fen` de Swagger.
+Dans Swagger, colle la FEN complète, espaces compris, dans le champ `fen`.
 
----
-
+<a name="interface"></a>
 ## 🖥️ Interface Web Interactive (Angular)
 
-- Sélectionnez une pièce puis une case de destination : `chess.js` détermine les coups légaux. Après un coup ou le chargement d’une démo, l’interface actualise la FEN et relance l’analyse.
-- Le menu permet de charger sept positions. Les boutons de l’échiquier permettent de revenir à la position initiale ou de retourner le plateau.
-- L’interface affiche les résultats reçus : coups et statistiques Lichess, évaluation Stockfish, conseil du coach et vidéos selon la branche et les services disponibles.
-- Nginx sert les fichiers compilés à `http://localhost:4200` et transmet les requêtes `/api/` au backend. En développement, `npm start` utilise `frontend/proxy.conf.json`.
+Nginx sert l’application sur `http://localhost:4200` et transmet les appels `/api/` au backend.
 
----
+- Clique sur une pièce puis sur une case autorisée pour jouer un coup. La FEN est mise à jour et l’analyse est demandée automatiquement. L’échiquier peut être réinitialisé ou retourné.
+- Le menu propose sept positions : départ, Sicilienne, Espagnole, Gambit Dame Refusé, Mat du Berger, coup hors théorie et finale Roi + Pion.
+- Le panneau d’analyse affiche, selon la réponse, la branche choisie, les statistiques Lichess ou le résultat Stockfish, le conseil du coach et les extraits ou vidéos disponibles.
+- Le libellé « Masters / 2000+ » présent dans l’interface ne correspond pas à la source réelle : les statistiques viennent de la base Lichess.
 
+<a name="structure"></a>
 ## 📁 Structure du projet
 
 ```text
 Projet13/
 ├── backend/
 │   ├── app/
-│   │   ├── agent/                 # Graphe LangGraph et état
-│   │   ├── api/v1/endpoints.py    # Routes d’analyse et d’historique
+│   │   ├── agent/                 # Graphe LangGraph et état partagé
+│   │   ├── api/v1/endpoints.py    # Routes d’analyse et de consultation
 │   │   ├── schemas/chess.py       # Modèles Pydantic
-│   │   ├── services/             # Validation FEN et accès aux services
+│   │   ├── services/             # Clients et logique d’analyse
 │   │   └── main.py               # Application FastAPI et route de santé
 │   ├── data/wikichess_openings.json
 │   ├── scripts/ingest_wikichess.py
@@ -182,48 +168,46 @@ Projet13/
 │   ├── pyproject.toml
 │   └── uv.lock
 ├── frontend/
-│   ├── src/app/                   # Échiquier, démos et client HTTP
-│   ├── Dockerfile                 # Image Nginx, sans compilation Angular
+│   ├── src/app/                   # Échiquier, scénarios, modèles et client API
+│   ├── Dockerfile                 # Image Nginx ; copie le build Angular local
 │   ├── nginx.conf
+│   ├── proxy.conf.json            # Proxy du serveur de développement Angular
 │   ├── package.json
-│   ├── package-lock.json
-│   └── proxy.conf.json
-├── .env.example
+│   └── package-lock.json
 ├── docker-compose.yml
+├── .env.example
 └── README.md
 ```
 
 ### Fichiers principaux
 
-| Fichier | Point d’entrée |
+| Fichier | Rôle |
 |---|---|
-| `docker-compose.yml` | Définit les quatre services : `milvus`, `mongodb`, `backend`, `frontend`. |
-| `backend/app/agent/graph.py` | Définit les deux branches de l’analyse. |
-| `backend/scripts/ingest_wikichess.py` | Initialise ou reconstruit la collection Milvus. |
-| `backend/app/api/v1/endpoints.py` | Relie les routes d’analyse aux services et à l’historique. |
-| `frontend/src/app/app.ts` | Gère l’échiquier, l’appel à l’agent et les FEN de démonstration. |
+| [`docker-compose.yml`](docker-compose.yml) | Définit les quatre services, les ports, les volumes et les contrôles de santé. |
+| [`backend/app/agent/graph.py`](backend/app/agent/graph.py) | Définit le routage entre Lichess et Stockfish et les étapes d’enrichissement. |
+| [`backend/scripts/ingest_wikichess.py`](backend/scripts/ingest_wikichess.py) | Vectorise le corpus et l’insère dans Milvus. |
+| [`frontend/src/app/app.ts`](frontend/src/app/app.ts) | Gère l’échiquier et contient les FEN des démonstrations. |
 
----
-
+<a name="installation"></a>
 ## 📦 Installation et déploiement Docker
 
 ### Prérequis
 
 - Git, Docker et Docker Compose v2.
-- Node.js et npm pour compiler Angular avant de construire l’image Nginx. Utilisez une version de Node compatible avec le CLI verrouillé dans `frontend/package-lock.json` (par exemple Node `24.15.0` ou une version `24.x` plus récente).
-- Un accès réseau pour installer les dépendances, télécharger le modèle d’embedding et joindre les API externes. Les clés YouTube et Groq sont nécessaires uniquement pour leurs fonctionnalités respectives.
+- Node.js et npm pour compiler Angular avant la construction de l’image Nginx. Utiliser une version compatible avec le verrou npm, par exemple **Node.js 24.x à partir de 24.15.0**.
+- Un accès Internet pour installer les dépendances, télécharger le modèle et contacter les API. Les clés externes sont détaillées dans [Configuration](#configuration).
 
-### 1. Cloner le dépôt et préparer la configuration
+### 1. Cloner le dépôt et préparer `.env`
 
 ```bash
- git clone https://github.com/lealjo27/Projet13.git
- cd Projet13
- cp .env.example .env
+git clone https://github.com/lealjo27/Projet13.git
+cd Projet13
+cp .env.example .env
 ```
 
-Sous PowerShell, utilisez `Copy-Item .env.example .env` à la place de `cp` si besoin. Dans `.env`, remplacez les valeurs d’exemple par vos clés ou laissez les valeurs vides pour les services que vous n’utilisez pas.
+Remplace les valeurs d’exemple des services que tu veux utiliser. Laisse les autres clés vides. Compose a besoin du fichier `.env` même si tu n’utilises ni YouTube ni Groq.
 
-### 2. Compiler Angular puis démarrer la stack
+### 2. Compiler Angular, puis démarrer la stack
 
 ```bash
 cd frontend
@@ -234,96 +218,89 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Le Dockerfile frontend copie `frontend/dist/frontend/browser/` dans Nginx. Il ne lance pas `npm run build` : refaites la compilation avant de reconstruire l’image frontend après une modification du code Angular. Au premier lancement, Compose attend que Milvus et MongoDB soient sains avant de lancer le backend.
+Le [Dockerfile frontend](frontend/Dockerfile) ne compile pas Angular : il copie `frontend/dist/frontend/browser/` dans Nginx. Après un changement dans le frontend, relance `npm run build` depuis `frontend/`, puis `docker compose up --build -d frontend` depuis la racine.
+
+Milvus, MongoDB et le backend ont un contrôle de santé. Le frontend doit être démarré, mais n’affiche pas `healthy` car aucun contrôle ne lui est défini. Si le backend ne démarre pas, consulte `docker compose logs backend` ; si la construction de son image échoue, isole l’étape avec `docker compose build backend`.
 
 ### 3. Indexer le corpus Wikichess dans Milvus
 
-Une fois le backend démarré, exécutez depuis la racine :
+Une fois le backend démarré :
 
 ```bash
 docker compose exec backend python /app/scripts/ingest_wikichess.py
 ```
 
-Le script télécharge le modèle si nécessaire et crée l’index. Il affiche le nombre de vecteurs insérés. Cette étape est requise pour le RAG lors de la première installation ou après suppression du volume Milvus. Relancer le script **remplace** la collection existante. Compose ne déclare pas de volume persistant pour le cache du modèle Hugging Face.
+Le script peut télécharger le modèle au premier lancement. Compose ne déclare pas de volume persistant pour le cache Hugging Face. L’index Milvus, lui, est conservé dans `milvus_data` : il n’est pas nécessaire de relancer l’ingestion après un simple redémarrage avec le même volume.
 
 ### 4. Accéder aux interfaces
 
-- Application Angular : `http://localhost:4200`
-- Documentation Swagger : `http://localhost:8000/docs`
+- **Application Angular** : `http://localhost:4200`
+- **Swagger UI** : `http://localhost:8000/docs`
 
----
-
+<a name="configuration"></a>
 ## ⚙️ Configuration
 
-Le fichier `.env` se place à la racine, à côté de `docker-compose.yml`. `.env.example` sert de modèle ; Compose charge `.env` pour le backend.
+Le fichier `.env` se trouve à la racine, à côté de `docker-compose.yml`.
 
-| Variable | Utilisation |
+| Variable | Rôle avec Docker Compose |
 |---|---|
-| `GROQ_API_KEY` | Active la génération des conseils du coach. |
-| `YOUTUBE_API_KEY` | Active la recherche de vidéos. |
-| `LICHESS_API_TOKEN` | Facultatif dans le code : l’en-tête d’autorisation n’est ajouté que si la variable est renseignée. |
-| `MONGO_PORT` | Port hôte de MongoDB, `27017` par défaut. Ne modifie pas le port utilisé entre les conteneurs. |
+| `GROQ_API_KEY` | Active la génération du conseil par Groq. Sans clé, le backend affiche un message de désactivation. |
+| `YOUTUBE_API_KEY` | Permet de rechercher des vidéos via YouTube Data API v3. Sans clé, le graphe continue sans vidéo. |
+| `LICHESS_API_TOKEN` | Facultatif dans le code : le jeton est envoyé seulement s’il est renseigné. Il peut être ajouté à `.env`. |
+| `MONGO_PORT` | Port publié sur l’hôte pour MongoDB (`27017` par défaut). Le port interne reste `27017`. |
+| `MILVUS_HOST`, `MILVUS_PORT` | Compose impose `milvus` et `19530` dans le conteneur backend. |
+| `MONGO_URI`, `MONGO_DB_NAME` | Compose impose `mongodb://mongodb:27017` et `ffe_chess` dans le conteneur backend. |
 
-Compose fixe `MILVUS_HOST=milvus`, `MILVUS_PORT=19530`, `MONGO_URI=mongodb://mongodb:27017` et `MONGO_DB_NAME=ffe_chess` pour le backend. Pour modifier ces valeurs avec Compose, modifiez la section `environment` du service `backend`. Les ports hôte de l’API (`8000`) et du frontend (`4200`) sont définis dans `docker-compose.yml`, pas par `BACKEND_PORT` ou `FRONTEND_PORT`.
+Les ports hôte de l’API (`8000`) et du frontend (`4200`) sont définis dans `docker-compose.yml`. `BACKEND_PORT` et `FRONTEND_PORT` ne les modifient pas.
 
----
-
+<a name="demonstration"></a>
 ## ▶️ Scénarios de démonstration
 
-Les FEN ci-dessous correspondent aux positions du menu Angular. Les données Lichess et les suggestions vidéo peuvent varier.
+### 1. Branche théorique : Lichess, RAG, YouTube et coach
 
-### 1. Branche théorique (`Lichess` + `RAG Milvus` + `YouTube` + `Coach LLM`)
+Dans le menu Angular, sélectionne l’une de ces positions :
 
-| Démo | FEN |
+| Position | FEN du menu |
 |---|---|
 | Défense Sicilienne (`1. e4 c5`) | `rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2` |
 | Partie Espagnole / Ruy Lopez | `r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3` |
 
-Sélectionnez une ouverture dans le menu. Si Lichess propose des coups, vérifiez `source: lichess` et les statistiques associées. Vérifiez ensuite les passages RAG après indexation, puis les vidéos et le conseil si les clés sont configurées.
+Si Lichess renvoie des coups, vérifie les statistiques et le badge de la branche théorique. Les extraits dépendent de l’index Milvus ; les vidéos et le conseil dépendent aussi de leur configuration et de la disponibilité des API.
 
-### 2. Branche hors théorie et test direct de Stockfish
+### 2. Branche hors théorie et évaluation Stockfish
 
-| Démo | FEN |
-|---|---|
-| Coup hors théorie (Stockfish) | `rnbqkbnr/ppppppp1/8/7p/P7/R7/1PPPPPPP/1NBQKBNR b Kkq - 1 2` |
-| Mat du Berger en un coup | `r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4` |
-| Finale Roi + Pion (Opposition) | `8/8/4k3/8/4P3/4K3/8/8 w - - 0 1` |
+- Pour observer le routage, sélectionne **Coup hors théorie (Stockfish)**. Le moteur est appelé si Lichess répond sans aucun coup.
+- Pour vérifier Stockfish indépendamment de Lichess, ouvre `GET /api/v1/evaluate/{fen}` dans Swagger et colle la FEN du **Mat du Berger** : `r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4`. Le résultat attendu est un mat en un avec `h5f7` (`Qxf7#`). Le même scénario dans Angular ne force pas la branche Stockfish.
+- Pour évaluer la position du menu **Finale Roi + Pion (Opposition)**, utilise la même route avec `8/8/4k3/8/4P3/4K3/8/8 w - - 0 1`.
 
-Pour montrer le routage, sélectionnez **Coup hors théorie** : si Lichess répond sans coup, l’analyse renvoie `source: stockfish`. Pour tester le moteur sans dépendre de Lichess, utilisez **`GET /api/v1/evaluate/{fen}`** dans Swagger avec le **Mat du Berger**. Le résultat attendu est un mat en un avec `h5f7` (`Qxf7#`). Utilisez la même route pour tester la finale.
+### 3. Vérifier la persistance dans MongoDB
 
-### 3. Vérification de la persistance (Volumes Docker & MongoDB)
-
-1. Lancez une analyse via l’interface ou `GET /api/v1/analyze/{fen}`.
-2. Consultez `GET /api/v1/history?limit=5` dans Swagger et repérez le résultat par sa FEN ou son horodatage.
-3. Recréez les conteneurs sans supprimer les volumes, puis consultez à nouveau l’historique :
+Lance une nouvelle analyse via `GET /api/v1/analyze/{fen}`, puis consulte `GET /api/v1/history?limit=5`. Vérifie que l’entrée apparaît, recrée les conteneurs avec les commandes ci-dessous et consulte à nouveau l’historique. N’ajoute pas `-v` à `down` : cette option supprime les volumes déclarés.
 
 ```bash
 docker compose down
 docker compose up -d
 ```
 
----
-
+<a name="securite"></a>
 ## 🔐 Sécurité et bonnes pratiques
 
-- Gardez les clés dans `.env`, ignoré par Git. Ne copiez aucune clé réelle dans `.env.example`.
-- Les dépendances sont verrouillées par `backend/uv.lock` et `frontend/package-lock.json`. Le fichier Compose est prévu pour un usage local : il publie notamment les ports des bases, et l’API ne comporte pas d’authentification utilisateur. N’exposez pas cette configuration directement sur Internet.
-- Le frontend utilise `bypassSecurityTrustResourceUrl()` pour permettre l’intégration des vidéos. Cette méthode marque l’URL reçue du backend comme fiable ; elle ne la valide pas.
-- Les échecs de recherche RAG ou YouTube peuvent laisser ces résultats vides. En revanche, une erreur Lichess peut arrêter l’analyse, y compris en cas de limite de requêtes.
+- Garde les clés dans `.env`, ignoré par Git. Ne versionne que `.env.example`, sans secrets réels.
+- Le backend construit les URL d’intégration YouTube. Angular les déclare fiables via `bypassSecurityTrustResourceUrl()` ; cet appel ne valide pas l’URL.
+- MongoDB et Milvus communiquent sur le réseau Docker, mais leurs ports sont aussi publiés sur l’hôte. L’API ne comporte pas d’authentification utilisateur. N’expose pas cette configuration de démonstration telle quelle sur Internet.
 
----
-
+<a name="limites"></a>
 ## ⚠️ Limites
 
-- Le corpus RAG se concentre sur une sélection d’ouvertures ; il ne couvre pas toutes les ouvertures ni les finales.
-- Le temps de réponse dépend notamment du premier chargement du modèle et des services externes. L’évaluation Stockfish dépend de la profondeur de calcul.
-- L’agent analyse une FEN à la fois. Il ne propose ni import de partie PGN complète ni mémoire conversationnelle.
-- L’historique n’est pas séparé par joueur. Le libellé Angular « Masters / 2000+ » ne correspond pas à la source réelle : le backend utilise la base des parties Lichess avec les catégories Elo indiquées plus haut.
+- Le corpus Wikichess couvre une sélection d’ouvertures ; il ne constitue pas un répertoire exhaustif des codes ECO ni des finales.
+- L’agent analyse une position à la fois : pas d’analyse complète d’un fichier PGN ni de mémoire conversationnelle.
+- La branche automatique dépend de Lichess. Pour une évaluation sans cette dépendance, utilise l’endpoint Stockfish direct.
+- L’historique est commun : il n’est pas isolé par joueur et la persistance n’est pas garantie en cas de panne MongoDB.
 
 ---
 
+<a name="auteur"></a>
 ## 👤 Auteur
 
-**Jo — @lealjo27**
-
+**Jo — [@lealjo27](https://github.com/lealjo27)**  
 Projet réalisé dans le cadre de la formation **AI Engineer OpenClassrooms**.

@@ -82,9 +82,12 @@ Une erreur Lichess n’équivaut pas à une réponse sans coup : elle interrompt
 | Orchestration et échecs | LangGraph, `python-chess`, Stockfish |
 | Recherche sémantique | Milvus `v2.4.15`, `pymilvus`, `sentence-transformers`, `Qwen/Qwen3-Embedding-0.6B` |
 | Historique | MongoDB `7.0`, client asynchrone `motor` |
-| Services externes | Lichess Opening Explorer, YouTube Data API v3, Groq |
+| Services externes | Lichess Opening Explorer, YouTube Data API v3, Groq (modèle `openai/gpt-oss-120b`) |
 | Frontend | Angular, TypeScript, `chess.js`, Nginx `1.27.3-alpine` |
 | Déploiement local | Docker Compose, réseau `ffe_network` |
+
+> [!NOTE]
+> Les versions de Milvus, MongoDB, Nginx et `uv` sont figées par les images Docker. Les dépendances Python, elles, sont des versions minimales dans `pyproject.toml` : le fichier `uv.lock` fixe les versions exactes installées.
 
 <a name="langgraph"></a>
 ## 🧠 Orchestration Agentique LangGraph
@@ -222,6 +225,8 @@ Le [Dockerfile frontend](frontend/Dockerfile) ne compile pas Angular : il copie 
 
 Milvus, MongoDB et le backend ont un contrôle de santé. Le frontend doit être démarré, mais n’affiche pas `healthy` car aucun contrôle ne lui est défini. Si le backend ne démarre pas, consulte `docker compose logs backend` ; si la construction de son image échoue, isole l’étape avec `docker compose build backend`.
 
+En développement, Compose monte `backend/app`, `backend/scripts` et `backend/data` dans le conteneur et lance Uvicorn avec `--reload` : une modification du backend est prise en compte sans reconstruire l’image. En revanche, toute modification des dépendances (`pyproject.toml`) ou du Dockerfile exige `docker compose up --build -d backend`.
+
 ### 3. Indexer le corpus Wikichess dans Milvus
 
 Une fois le backend démarré :
@@ -246,8 +251,8 @@ Le fichier `.env` se trouve à la racine, à côté de `docker-compose.yml`.
 |---|---|
 | `GROQ_API_KEY` | Active la génération du conseil par Groq. Sans clé, le backend affiche un message de désactivation. |
 | `YOUTUBE_API_KEY` | Permet de rechercher des vidéos via YouTube Data API v3. Sans clé, le graphe continue sans vidéo. |
-| `LICHESS_API_TOKEN` | Facultatif dans le code : le jeton est envoyé seulement s’il est renseigné. Il peut être ajouté à `.env`. |
-| `MONGO_PORT` | Port publié sur l’hôte pour MongoDB (`27017` par défaut). Le port interne reste `27017`. |
+| `LICHESS_API_TOKEN` | Facultatif dans le code : le jeton est envoyé seulement s’il est renseigné. Il est présent (vide) dans `.env.example`. |
+| `MONGO_PORT` | Port publié sur l’hôte pour MongoDB (`27017` par défaut, valeur présente dans `.env.example`). Le port interne reste `27017`. |
 | `MILVUS_HOST`, `MILVUS_PORT` | Compose impose `milvus` et `19530` dans le conteneur backend. |
 | `MONGO_URI`, `MONGO_DB_NAME` | Compose impose `mongodb://mongodb:27017` et `ffe_chess` dans le conteneur backend. |
 

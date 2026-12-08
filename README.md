@@ -40,7 +40,6 @@
 - [▶️ Scénarios de démonstration](#️-scénarios-de-démonstration)
 - [🔐 Sécurité et bonnes pratiques](#-sécurité-et-bonnes-pratiques)
 - [⚠️ Limites](#️-limites)
-- [🔭 Perspectives](#-perspectives)
 - [👤 Auteur](#-auteur)
 
 ---
@@ -389,15 +388,6 @@ docker compose down && docker compose up -d
 
 ---
 
-## 🔭 Perspectives
-
-- **Mémoire conversationnelle LangGraph :** intégrer `langgraph-checkpoint-mongodb` afin de permettre au joueur de poser des questions de suivi en langage naturel sur la position en cours.
-- **Analyse complète de parties PGN :** permettre l’import de fichiers PGN pour détecter automatiquement les imprécisions, erreurs et gaffes sur toute une partie.
-- **Enrichissement du corpus RAG :** automatiser l’ingestion d’un corpus élargi de théorie des ouvertures, milieux de jeu et finales dans Milvus.
-- **Cache API distribué :** mettre en cache les réponses fréquentes de Lichess et YouTube dans MongoDB avec un index TTL pour réduire la latence et économiser les quotas API.
-- **Tests automatisés & CI/CD :** ajouter une suite de tests unitaires et d’intégration (`pytest`) exécutée automatiquement via GitHub Actions.
-
----
 
 ## 👤 Auteur
 

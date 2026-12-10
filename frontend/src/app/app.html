@@ -18,37 +18,48 @@
         </select>
       </div>
 
-      <div class="board-wrapper">
-        <div class="chess-grid">
-          @for (row of boardRows(); track $index) {
-            @for (cell of row; track cell.square) {
+      <div class="board-frame">
+        <div class="board-top-row">
+          <div class="rank-axis">
+            @for (rank of displayedRanks(); track rank) {
+              <div class="rank-label">{{ rank }}</div>
+            }
+          </div>
+
+          <div class="chess-grid">
+            @for (cell of squares(); track cell.square) {
               <button
                 type="button"
-                class="square"
-                [class.light]="!cell.isDark"
+                class="chess-cell"
                 [class.dark]="cell.isDark"
+                [class.light]="!cell.isDark"
                 [class.selected]="selectedSquare() === cell.square"
-                [class.legal-target]="legalTargets().includes(cell.square)"
+                [class.last-move]="lastMove()?.from === cell.square || lastMove()?.to === cell.square"
                 (click)="onSquareClick(cell.square)"
               >
-                @if (cell.rankLabel) {
-                  <span class="coord-rank">{{ cell.rankLabel }}</span>
+                @if (cell.piece) {
+                  <span class="chess-piece" [class.white-piece]="cell.piece.charCodeAt(0) < 9818">
+                    {{ cell.piece }}
+                  </span>
                 }
-                @if (cell.fileLabel) {
-                  <span class="coord-file">{{ cell.fileLabel }}</span>
+                @if (legalTargets().includes(cell.square)) {
+                  <span class="legal-dot" [class.has-piece]="!!cell.piece"></span>
                 }
-                <span class="piece" [class.white-piece]="cell.color === 'w'">
-                  {{ cell.symbol }}
-                </span>
               </button>
             }
+          </div>
+        </div>
+
+        <div class="file-axis">
+          @for (file of displayedFiles(); track file) {
+            <div class="file-label">{{ file }}</div>
           }
         </div>
       </div>
 
       <div class="board-controls">
         <button type="button" class="btn" (click)="resetBoard()">Nouvelle partie</button>
-        <button type="button" class="btn" (click)="reverseBoard()">Retourner</button>
+        <button type="button" class="btn" (click)="flipBoard()">Retourner</button>
       </div>
 
       <div class="fen-display">
@@ -67,7 +78,6 @@
       }
 
       @if (analysis(); as data) {
-        <!-- Badge de routage LangGraph -->
         <div class="source-header">
           @if (data.source === 'lichess') {
             <span class="badge badge-lichess">
@@ -84,7 +94,6 @@
           }
         </div>
 
-        <!-- Synthèse du Coach IA -->
         @if (data.coach_explanation) {
           <div class="card coach-card">
             <h3>Conseil du Coach IA</h3>
@@ -92,7 +101,6 @@
           </div>
         }
 
-        <!-- Branche Lichess -->
         @if (data.source === 'lichess' && data.lichess_result?.moves?.length) {
           <div class="card">
             <h3>Statistiques Lichess — catégories Elo 2000, 2200 et 2500</h3>
@@ -138,7 +146,6 @@
           </div>
         }
 
-        <!-- Branche Stockfish -->
         @if (data.source === 'stockfish' && data.stockfish_result) {
           <div class="card stockfish-card">
             <h3>Évaluation Stockfish</h3>
@@ -157,7 +164,6 @@
           </div>
         }
 
-        <!-- Contexte RAG Milvus -->
         @if (data.rag_results?.length) {
           <div class="card">
             <h3>Plans & Théorie (Wikichess RAG)</h3>
@@ -173,7 +179,6 @@
           </div>
         }
 
-        <!-- Tutoriels YouTube -->
         @if (data.videos?.length) {
           <div class="card">
             <h3>Tutoriels Vidéo YouTube</h3>
@@ -184,11 +189,14 @@
                     [src]="getSafeVideoUrl(video.embed_url)"
                     [title]="video.title"
                     frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                     allowfullscreen
                   ></iframe>
-                  <a [href]="video.watch_url" target="_blank" rel="noopener">
-                    {{ video.title }}
-                  </a>
+                  <div class="video-card-footer">
+                    <a [href]="video.watch_url" target="_blank" rel="noopener">
+                      {{ video.title }}
+                    </a>
+                  </div>
                 </div>
               }
             </div>
